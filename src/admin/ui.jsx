@@ -29,6 +29,9 @@ const PATHS = {
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9.5h.01',
   drag: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  card: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11ZM7 10h5M7 14h3M15.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM13.5 15a2 2 0 0 1 4 0',
+  copy: 'M9 9h10v10H9zM5 15V5h10',
+  download: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14',
 }
 export function Icon({ name, size = 20, ...rest }) {
   return (

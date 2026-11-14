@@ -13,6 +13,7 @@ import { ContentProvider } from './data/content.jsx'
 // The editors are only downloaded when someone opens them
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx')) // simple editor for Chris
 const StudioRoute = lazy(() => import('./studio/StudioRoute.jsx')) // full Sanity Studio (advanced)
+const CardPage = lazy(() => import('./pages/Card.jsx')) // digital business card (/card)
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -75,6 +76,16 @@ export default function App() {
           <Suspense fallback={<div className="boot boot--admin">Loading studio…</div>}>
             <StudioRoute />
           </Suspense>
+        }
+      />
+      <Route
+        path="/card"
+        element={
+          <ContentProvider>
+            <Suspense fallback={<div className="boot" />}>
+              <CardPage />
+            </Suspense>
+          </ContentProvider>
         }
       />
       <Route path="*" element={<PublicSite />} />

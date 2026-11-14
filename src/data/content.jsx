@@ -5,7 +5,7 @@ import { fallbackContent } from './fallback.js'
 
 const asset = `asset->{_id, url, metadata{dimensions, lqip}}`
 const QUERY = `{
-  "settings": *[_id == "siteSettings"][0]{..., heroImages[]{..., ${asset}}},
+  "settings": *[_id == "siteSettings"][0]{..., heroImages[]{..., ${asset}}, card{..., photo{..., ${asset}}}},
   "about": *[_id == "aboutPage"][0]{..., images[]{..., ${asset}}},
   "projects": *[_type == "project" && hidden != true && defined(slug.current)] | order(order asc, title asc){
     title, "slug": slug.current, category, blurb,
@@ -40,6 +40,13 @@ function normalize(data) {
       lead: or(s.heroLead, fb.hero.lead),
       years: or(s.yearsLabel, fb.hero.years),
       images: or((s.heroImages || []).map((i) => toImg(i, 1200)).filter(Boolean), fb.hero.images),
+    },
+    card: {
+      name: or(s.card?.name, fb.card.name),
+      role: or(s.card?.role, fb.card.role),
+      intro: or(s.card?.intro, fb.card.intro),
+      photo: s.card?.photo?.asset ? s.card.photo : null,
+      showWork: s.card?.showWork !== false,
     },
     clients: or(s.clients, fb.clients),
     services: or(s.services, fb.services),

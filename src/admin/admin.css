@@ -277,3 +277,30 @@ body.is-admin { background: #0e0e0e; }
   .a-toasts { top: auto; bottom: 96px; left: 16px; right: 16px; align-items: stretch; }
   .a-toast { max-width: none; }
 }
+
+/* ---------- business card editor ---------- */
+.a-columns--card { grid-template-columns: 1fr 1.15fr; }
+.a-cardside { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 84px; }
+.a-cardside > .a-card { margin-bottom: 0; }
+.a-cardpreview__head { display: flex; align-items: center; justify-content: space-between; }
+.a-cardpreview__stage { padding: 18px 8px 30px; border-radius: 14px; background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), #121212; }
+.a-cardphoto .a-slots { grid-template-columns: 140px; }
+.a-note { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--a-card-2); color: var(--muted); font-size: 0.9rem; }
+.a-note svg { flex: none; margin-top: 2px; color: var(--accent); }
+.a-inlinelink { color: var(--text); border-bottom: 1px solid var(--accent); }
+.a-qr { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: start; }
+.a-qr__img { aspect-ratio: 1; border-radius: 12px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.a-qr__img img { width: 100%; height: 100%; }
+.a-qr__side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.a-qr__link { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 10px; background: var(--a-card-2); min-width: 0; }
+.a-qr__link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; }
+.a-qr__btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.a-btn.is-disabled { opacity: 0.4; pointer-events: none; }
+@media (max-width: 1020px) {
+  .a-columns--card { grid-template-columns: 1fr; }
+  .a-cardside { position: static; }
+}
+@media (max-width: 520px) {
+  .a-qr { grid-template-columns: 1fr; }
+  .a-qr__img { max-width: 220px; }
+}

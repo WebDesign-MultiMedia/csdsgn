@@ -22,6 +22,13 @@ export const fallbackContent = {
     years: '11+',
     images: [displays[1], displays[10], displays[23]],
   },
+  card: {
+    name: site.name,
+    role: 'Display Artist · Carpenter · Set Builder',
+    intro: 'Windows, showrooms, props and sets, from the first sketch to the finished install.',
+    photo: null,
+    showWork: true,
+  },
   clients,
   services,
   quote: 'I’m organized, reliable and I enjoy solving problems through creative design solutions.',

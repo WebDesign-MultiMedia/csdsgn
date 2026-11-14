@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useContent } from '../data/content.jsx'
 
 const projectTypes = ['Window / Retail Display', 'Showroom or Event Build', 'Props / Set', 'Graphic Design', 'Custom Build', 'Something else']
@@ -60,6 +61,13 @@ export default function Contact() {
             <div className="contact__line">
               <span className="eyebrow">Studio</span>
               <span>{site.location}</span>
+            </div>
+            <div className="contact__line">
+              <span className="eyebrow">Card</span>
+              <div className="contact__row">
+                <a href="/api/vcard" download>Save my contact</a>
+                <Link className="chip-btn" to="/card">Digital card ↗</Link>
+              </div>
             </div>
             <div className="contact__line">
               <span className="eyebrow">Social</span>

@@ -12,6 +12,7 @@ export const siteSettings = defineType({
     { name: 'look', title: 'Theme', default: true },
     { name: 'home', title: 'Homepage' },
     { name: 'contact', title: 'Contact & social' },
+    { name: 'card', title: 'Business card' },
   ],
   fields: [
     defineField({
@@ -72,6 +73,20 @@ export const siteSettings = defineType({
           ],
           preview: { select: { title: 'label', subtitle: 'href' } },
         }),
+      ],
+    }),
+    defineField({
+      name: 'card',
+      title: 'Digital business card (/card)',
+      type: 'object',
+      group: 'card',
+      description: 'Phone, email, location and social links come from “Contact & social”.',
+      fields: [
+        defineField({ name: 'name', title: 'Name on the card', type: 'string' }),
+        defineField({ name: 'role', title: 'Title', type: 'string', description: 'e.g. Display Artist · Carpenter · Set Builder' }),
+        defineField({ name: 'intro', title: 'Short intro', type: 'text', rows: 2, validation: (r) => r.max(140) }),
+        defineField({ name: 'photo', title: 'Photo', type: 'image', options: { hotspot: true } }),
+        defineField({ name: 'showWork', title: 'Show featured work under the card', type: 'boolean', initialValue: true }),
       ],
     }),
   ],

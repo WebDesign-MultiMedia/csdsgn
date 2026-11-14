@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { applyTheme } from '../sanity/themes.js'
 import { api } from './api.js'
+import CardEditor from './CardEditor.jsx'
 import { AboutPage, ContactPage, Dashboard, HomePage, ProjectEditor, ThemePage } from './pages.jsx'
 import { StoreProvider, useStore } from './store.jsx'
 import { Icon, Toasts } from './ui.jsx'
@@ -13,6 +14,7 @@ const NAV = [
   { to: '/admin/home', label: 'Homepage', icon: 'home' },
   { to: '/admin/about', label: 'About', icon: 'user' },
   { to: '/admin/contact', label: 'Contact', icon: 'mail' },
+  { to: '/admin/card', label: 'Card', icon: 'card' },
 ]
 
 function Brand() {
@@ -151,6 +153,7 @@ function Shell({ onLogout }) {
             <Route path="home" element={<HomePage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="card" element={<CardEditor />} />
             <Route path="*" element={<Dashboard />} />
           </Routes>
         )}

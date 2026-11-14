@@ -61,6 +61,14 @@ The version with the admin portal is deployed separately so the original demo st
 - Deleted photos go to "Recently deleted" on the project page and can be restored.
 - Locally, `npm run dev` serves the API too, reading `.env.local` (git-ignored).
 
+### Digital business card (/card)
+
+- `/card`: 3D business card (tilts with the mouse, flips to a QR code). `/card?qr` opens on the QR side.
+- **Save contact** downloads a `.vcf` from `api/vcard.js`, built from the *published* settings (photo included). Format: `src/lib/vcard.js`.
+- Edited in the simple editor under **Card** (name, title, intro, photo, show work). Phone/email/socials come from **Contact**.
+- The editor's Card page also downloads the QR code as PNG/SVG for print. It encodes the current domain, so re-download it after moving to a custom domain.
+- Card component: `src/components/BusinessCard.jsx` + `card.css`.
+
 ### Deploying
 
 ```bash
