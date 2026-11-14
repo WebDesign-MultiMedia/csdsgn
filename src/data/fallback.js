@@ -28,6 +28,7 @@ export const fallbackContent = {
     intro: 'Windows, showrooms, props and sets, from the first sketch to the finished install.',
     photo: null,
     showWork: true,
+    qrLink: '',
   },
   clients,
   services,

@@ -87,6 +87,7 @@ export const siteSettings = defineType({
         defineField({ name: 'intro', title: 'Short intro', type: 'text', rows: 2, validation: (r) => r.max(140) }),
         defineField({ name: 'photo', title: 'Photo', type: 'image', options: { hotspot: true } }),
         defineField({ name: 'showWork', title: 'Show featured work under the card', type: 'boolean', initialValue: true }),
+        defineField({ name: 'qrLink', title: 'QR code link', type: 'url', description: 'Where the QR code points. Leave empty for the card page (/card).' }),
       ],
     }),
   ],

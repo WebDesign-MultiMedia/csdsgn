@@ -10,6 +10,10 @@ import { Icon, PageHead, Switch, TextInput } from './ui.jsx'
 
 const fb = fallbackContent.card
 
+// Live address of the site. Used when the editor runs locally, so the QR never points at localhost.
+const PRODUCTION = 'https://csdsgn-cms.vercel.app'
+const isWebLink = (v = '') => /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(v.trim())
+
 export default function CardEditor() {
   const { get, update, toast } = useStore()
   const doc = get('siteSettings') || {}
@@ -17,12 +21,18 @@ export default function CardEditor() {
   const [flipped, setFlipped] = useState(false)
   const [files, setFiles] = useState(null)
 
-  // The card always lives at /card on whatever domain the site is on
-  const cardUrl = `${window.location.origin}/card`
+  // Default: the card page on the domain the editor is open on (or the live site when working locally)
+  const origin = /localhost|127\.0\.0\.1/.test(window.location.hostname) ? PRODUCTION : window.location.origin
+  const cardLink = `${origin}/card`
+  const link = (card.qrLink || '').trim()
+  const linkOk = !link || isWebLink(link)
+  const qrUrl = link && linkOk ? link : cardLink
 
   useEffect(() => {
-    qrFiles(cardUrl).then(setFiles).catch(() => {})
-  }, [cardUrl])
+    setFiles(null)
+    const t = setTimeout(() => qrFiles(qrUrl).then(setFiles).catch(() => {}), 350)
+    return () => clearTimeout(t)
+  }, [qrUrl])
 
   const setCard = (field) => (value) =>
     update('siteSettings', (d) => {
@@ -42,8 +52,8 @@ export default function CardEditor() {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(cardUrl)
-      toast('Card link copied')
+      await navigator.clipboard.writeText(qrUrl)
+      toast('Link copied')
     } catch {
       toast('Couldn’t copy. Select the link and copy it by hand.')
     }
@@ -103,7 +113,7 @@ export default function CardEditor() {
               </button>
             </div>
             <div className="a-cardpreview__stage">
-              <BusinessCard data={preview} qrUrl={cardUrl} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+              <BusinessCard data={preview} qrUrl={qrUrl} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
             </div>
             <p className="a-hint a-center">Move your mouse over the card. On the website it tilts in 3D and flips when tapped.</p>
           </section>
@@ -114,11 +124,34 @@ export default function CardEditor() {
               <div className="a-qr__img">{files ? <img src={files.png} alt="QR code that opens your business card" /> : <span className="a-spinner" />}</div>
               <div className="a-qr__side">
                 <p className="a-sub">Put it on printed cards, flyers, your van or a sign at an install. It always opens your latest card.</p>
-                <div className="a-qr__link">
-                  <code>{cardUrl.replace(/^https?:\/\//, '')}</code>
-                  <button className="a-iconbtn a-iconbtn--sm" onClick={copy} aria-label="Copy card link" title="Copy link">
-                    <Icon name="copy" size={16} />
-                  </button>
+                <div className="a-field">
+                  <div className="a-field__top">
+                    <label htmlFor="qr-link">QR code opens</label>
+                  </div>
+                  <div className="a-qr__link">
+                    <input
+                      id="qr-link"
+                      className="a-input"
+                      type="url"
+                      inputMode="url"
+                      spellCheck="false"
+                      value={card.qrLink ?? ''}
+                      placeholder={cardLink}
+                      onChange={(e) => setCard('qrLink')(e.target.value)}
+                    />
+                    <button className="a-iconbtn a-iconbtn--sm" onClick={copy} aria-label="Copy link" title="Copy link">
+                      <Icon name="copy" size={16} />
+                    </button>
+                  </div>
+                  {!linkOk ? <p className="a-error">That doesn’t look like a web link. Start it with https:// (the QR code uses your card link until it’s fixed).</p> : null}
+                  <div className="a-qr__linkbtns">
+                    <button className="a-btn a-btn--small" onClick={() => setCard('qrLink')(cardLink)} disabled={link === cardLink}>
+                      <Icon name="card" size={16} /> Use card link
+                    </button>
+                    <a className="a-link" href={qrUrl} target="_blank" rel="noreferrer">
+                      <Icon name="external" size={16} /> Test link
+                    </a>
+                  </div>
                 </div>
                 <div className="a-qr__btns">
                   <a className={`a-btn a-btn--small ${files ? '' : 'is-disabled'}`} href={files?.png} download="csdsgn-card-qr.png">
@@ -130,7 +163,9 @@ export default function CardEditor() {
                 </div>
               </div>
             </div>
-            <p className="a-hint">If you move the website to your own domain, open this page there and download the code again.</p>
+            <p className="a-hint">
+              “Use card link” fills in <code>{cardLink}</code>. The same code is on the back of your card. After changing the link, press Publish and download the code again.
+            </p>
           </section>
         </div>
       </div>

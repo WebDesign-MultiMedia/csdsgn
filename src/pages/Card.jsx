@@ -67,7 +67,7 @@ export default function CardPage() {
         <div className="cp-card">
           <BusinessCard
             data={cardData(card, site)}
-            qrUrl={cardUrl}
+            qrUrl={card.qrLink || cardUrl}
             flipped={flipped}
             onFlip={() => setFlipped((f) => !f)}
           />

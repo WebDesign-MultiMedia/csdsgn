@@ -47,6 +47,7 @@ function normalize(data) {
       intro: or(s.card?.intro, fb.card.intro),
       photo: s.card?.photo?.asset ? s.card.photo : null,
       showWork: s.card?.showWork !== false,
+      qrLink: /^https?:\/\//i.test(s.card?.qrLink || '') ? s.card.qrLink.trim() : '',
     },
     clients: or(s.clients, fb.clients),
     services: or(s.services, fb.services),

@@ -75,7 +75,7 @@ export default function Contact() {
           </div>
 
           <div className="contact-bcard fade-up" style={{ '--d': '280ms' }}>
-            <BusinessCard data={cardData(card, site)} qrUrl={`${window.location.origin}/card`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+            <BusinessCard data={cardData(card, site)} qrUrl={card.qrLink || `${window.location.origin}/card`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
             <div className="contact-bcard__side">
               <div>
                 <p className="eyebrow">Digital card</p>
