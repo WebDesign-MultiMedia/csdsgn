@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BusinessCard, { cardData } from '../components/BusinessCard.jsx'
 import { useContent } from '../data/content.jsx'
 
 const projectTypes = ['Window / Retail Display', 'Showroom or Event Build', 'Props / Set', 'Graphic Design', 'Custom Build', 'Something else']
 
 export default function Contact() {
-  const { site } = useContent()
+  const { site, card } = useContent()
+  const [flipped, setFlipped] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', type: projectTypes[0], message: '' })
   const [copied, setCopied] = useState(false)
 
@@ -63,18 +65,29 @@ export default function Contact() {
               <span>{site.location}</span>
             </div>
             <div className="contact__line">
-              <span className="eyebrow">Card</span>
-              <div className="contact__row">
-                <a href="/api/vcard" download>Save my contact</a>
-                <Link className="chip-btn" to="/card">Digital card ↗</Link>
-              </div>
-            </div>
-            <div className="contact__line">
               <span className="eyebrow">Social</span>
               <div className="contact__socials">
                 {site.socials.map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label} ↗</a>
                 ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="contact-bcard fade-up" style={{ '--d': '280ms' }}>
+            <BusinessCard data={cardData(card, site)} qrUrl={`${window.location.origin}/card`} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+            <div className="contact-bcard__side">
+              <div>
+                <p className="eyebrow">Digital card</p>
+                <p className="muted contact-bcard__text">Save my details to your phone, or tap the card for a QR code.</p>
+              </div>
+              <div className="contact-bcard__btns">
+                <a className="btn btn--small" href="/api/vcard" download>
+                  Save contact
+                </a>
+                <Link className="link-arrow" to="/card">
+                  Open card <span aria-hidden="true">↗</span>
+                </Link>
               </div>
             </div>
           </div>

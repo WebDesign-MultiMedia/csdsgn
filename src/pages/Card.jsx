@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import BusinessCard from '../components/BusinessCard.jsx'
+import BusinessCard, { cardData } from '../components/BusinessCard.jsx'
 import { useContent } from '../data/content.jsx'
-import { imageUrl } from '../sanity/client.js'
 
 const I = {
   save: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14',
@@ -45,7 +44,6 @@ export default function CardPage() {
     }
   }
 
-  const photoUrl = card.photo ? imageUrl(card.photo).width(400).height(400).fit('crop').url() : null
   const work = card.showWork ? projects.filter((p) => p.cover?.src).slice(0, 4) : []
 
   return (
@@ -68,7 +66,7 @@ export default function CardPage() {
 
         <div className="cp-card">
           <BusinessCard
-            data={{ name: card.name, role: card.role, location: site.location, phone: site.phone, email: site.email, photoUrl, website: origin }}
+            data={cardData(card, site)}
             qrUrl={cardUrl}
             flipped={flipped}
             onFlip={() => setFlipped((f) => !f)}

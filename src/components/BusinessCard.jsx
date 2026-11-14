@@ -1,6 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { useQrSvg } from '../lib/qr.js'
+import { imageUrl } from '../sanity/client.js'
 import './card.css'
+
+/** Card props from the site content (useContent): same card on /card and the Contact page. */
+export function cardData(card, site) {
+  return {
+    name: card.name,
+    role: card.role,
+    location: site.location,
+    phone: site.phone,
+    email: site.email,
+    website: window.location.origin,
+    photoUrl: card.photo ? imageUrl(card.photo).width(400).height(400).fit('crop').url() : null,
+  }
+}
 
 const MAX_TILT = 14 // degrees
 

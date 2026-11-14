@@ -33,6 +33,11 @@ export default function Footer() {
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
               <li><a href={`tel:+1${site.phone.replace(/\D/g, '')}`}>{site.phone}</a></li>
               <li className="muted">{site.location}</li>
+              <li>
+                <a href="/api/vcard" download className="footer__save">
+                  Save my contact <span aria-hidden="true">→</span>
+                </a>
+              </li>
             </ul>
           </div>
           <div>
