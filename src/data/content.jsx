@@ -28,6 +28,7 @@ function normalize(data) {
   })
   return {
     theme: s.theme || fb.theme,
+    customAccent: s.customAccent || '',
     site: {
       ...fb.site,
       email: or(s.email, fb.site.email),
@@ -105,7 +106,7 @@ export function ContentProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    if (state.content) applyTheme(state.content.theme)
+    if (state.content) applyTheme(state.content.theme, state.content.customAccent)
   }, [state.content])
 
   if (!state.content) return <div className="boot" aria-label="Loading" />

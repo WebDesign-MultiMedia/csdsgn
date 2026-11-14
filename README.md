@@ -49,7 +49,7 @@ The version with the admin portal is deployed separately so the original demo st
 - Schemas: `src/studio/schemas/`. Admin config: `src/studio/sanity.config.js`.
 - The site loads content via `src/data/content.jsx` and updates live when something is published.
   If Sanity is unreachable it falls back to the built-in copy in `src/data/fallback.js`.
-- Theme colours: `src/sanity/themes.js` (orange / teal / red / blue / lime / violet).
+- Theme colours: `src/sanity/themes.js` (orange / teal / red / blue / lime / violet), plus a custom colour (`customAccent`) with automatic button text and a readability check.
 
 ### Simple editor (/admin)
 

@@ -103,8 +103,10 @@ function PublishBar() {
 
 function Shell({ onLogout }) {
   const { docs, loadError, reload, get } = useStore()
-  const theme = get('siteSettings')?.theme
-  useEffect(() => applyTheme(theme), [theme])
+  const settings = get('siteSettings')
+  const theme = settings?.theme
+  const customAccent = settings?.customAccent
+  useEffect(() => applyTheme(theme, customAccent), [theme, customAccent])
 
   return (
     <div className="a-shell">

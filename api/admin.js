@@ -77,7 +77,7 @@ function sessionCookie(request, clear = false) {
 
 const FIELDS = {
   project: ['title', 'slug', 'category', 'blurb', 'order', 'hidden', 'cover', 'images', 'trash'],
-  siteSettings: ['theme', 'heroTitle', 'heroLead', 'yearsLabel', 'heroImages', 'clients', 'services', 'quote', 'email', 'phone', 'location', 'socials', 'card'],
+  siteSettings: ['theme', 'heroTitle', 'heroLead', 'yearsLabel', 'heroImages', 'clients', 'services', 'quote', 'email', 'phone', 'location', 'socials', 'card', 'customAccent'],
   aboutPage: ['heading', 'intro', 'paragraphs', 'images', 'experience', 'tools'],
 }
 

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { themes } from '../sanity/themes.js'
+import { contrastOnSite, CUSTOM, inkFor, makeReadable, MIN_CONTRAST, normalizeHex, themes } from '../sanity/themes.js'
 import { PhotoManager, PhotoSlots } from './Photos.jsx'
 import { newKey, slugify, useStore } from './store.jsx'
 import { Field, Icon, Modal, PageHead, StatusPill, Switch, TextInput, thumb } from './ui.jsx'
@@ -295,24 +295,21 @@ function useDoc(id) {
 /* ================= Theme ================= */
 export function ThemePage() {
   const [doc, set] = useDoc('siteSettings')
+  const { update } = useStore()
   const current = doc.theme || 'orange'
+  // Pick a colour = select "Custom" and save the colour in one go
+  const setCustom = (hex) =>
+    update('siteSettings', (d) => {
+      d.theme = CUSTOM
+      d.customAccent = hex
+    })
   return (
     <>
       <PageHead title="Theme colour" sub="Pick the accent colour for buttons, highlights and the “CS” in the logo." ids={['siteSettings']} viewUrl="/" />
       <div className="a-themes">
         {Object.entries(themes).map(([key, t]) => (
           <button key={key} className={`a-theme ${current === key ? 'is-on' : ''}`} onClick={() => set('theme')(key)} style={{ '--sw': t.accent }} aria-pressed={current === key}>
-            <div className="a-theme__preview">
-              <div className="a-theme__logo">
-                <b>CS</b>DSGN
-              </div>
-              <div className="a-theme__head">
-                Display Artist <b>&amp;</b>
-                <br />
-                Set Builder.
-              </div>
-              <span className="a-theme__btn">See the work</span>
-            </div>
+            <ThemePreview />
             <div className="a-theme__foot">
               <span className="a-theme__dot" />
               <strong>{t.label}</strong>
@@ -324,9 +321,96 @@ export function ThemePage() {
             </div>
           </button>
         ))}
+        <CustomTheme selected={current === CUSTOM} value={doc.customAccent} onPick={setCustom} />
       </div>
       <p className="a-hint a-center">This editor already shows your choice. Press Publish to put it on the website.</p>
     </>
+  )
+}
+
+function ThemePreview() {
+  return (
+    <div className="a-theme__preview">
+      <div className="a-theme__logo">
+        <b>CS</b>DSGN
+      </div>
+      <div className="a-theme__head">
+        Display Artist <b>&amp;</b>
+        <br />
+        Set Builder.
+      </div>
+      <span className="a-theme__btn">See the work</span>
+    </div>
+  )
+}
+
+const CUSTOM_START = '#e4572e'
+
+function CustomTheme({ selected, value, onPick }) {
+  const saved = normalizeHex(value)
+  const hex = saved || CUSTOM_START
+  const [text, setText] = useState(hex)
+  useEffect(() => setText(hex), [hex])
+
+  const ratio = contrastOnSite(hex)
+  const readable = ratio >= MIN_CONTRAST
+  const ink = inkFor(hex)
+
+  return (
+    <div className={`a-theme a-theme--custom ${selected ? 'is-on' : ''}`} style={{ '--sw': hex, '--swink': ink }}>
+      <button type="button" className="a-theme__pick" onClick={() => onPick(hex)} aria-pressed={selected} aria-label="Use your custom colour">
+        <ThemePreview />
+      </button>
+      <div className="a-custom">
+        <div className="a-custom__head">
+          <strong>Custom colour</strong>
+          {selected ? (
+            <span className="a-theme__check">
+              <Icon name="check" size={16} /> Selected
+            </span>
+          ) : (
+            <button type="button" className="a-btn a-btn--small" onClick={() => onPick(hex)}>
+              Use this colour
+            </button>
+          )}
+        </div>
+        <p className="a-sub">Match your brand exactly. Pick a colour or type its hex code.</p>
+        <div className="a-custom__inputs">
+          <label className="a-swatch" title="Open colour picker">
+            <input type="color" value={hex} onChange={(e) => onPick(e.target.value)} aria-label="Colour picker" />
+          </label>
+          <input
+            className="a-input a-hex"
+            value={text}
+            spellCheck="false"
+            maxLength={7}
+            aria-label="Hex colour code"
+            onChange={(e) => {
+              setText(e.target.value)
+              const h = normalizeHex(e.target.value)
+              if (h && e.target.value.replace('#', '').length === 6) onPick(h)
+            }}
+            onBlur={() => {
+              const h = normalizeHex(text)
+              if (h) onPick(h)
+              else setText(hex)
+            }}
+          />
+        </div>
+        {readable ? (
+          <p className="a-custom__ok">
+            <Icon name="check" size={16} /> Easy to read on your site. Buttons get {ink === '#ffffff' ? 'white' : 'dark'} text automatically.
+          </p>
+        ) : (
+          <div className="a-custom__warn" role="status">
+            <p>This colour is hard to see on your dark background. Small text and highlights would be hard to read.</p>
+            <button type="button" className="a-btn a-btn--small" onClick={() => onPick(makeReadable(hex))}>
+              Make it readable
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 

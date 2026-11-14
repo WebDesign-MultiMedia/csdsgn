@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { CogIcon, UserIcon } from '../icons.jsx'
 import ThemeInput from '../ThemeInput.jsx'
-import { themes } from '../../sanity/themes.js'
+import { CUSTOM, themes } from '../../sanity/themes.js'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -21,9 +21,18 @@ export const siteSettings = defineType({
       type: 'string',
       group: 'look',
       description: 'Changes buttons, highlights and the CS in the logo across the whole site.',
-      options: { list: Object.entries(themes).map(([value, t]) => ({ value, title: t.label })) },
+      options: { list: [...Object.entries(themes).map(([value, t]) => ({ value, title: t.label })), { value: CUSTOM, title: 'Custom colour' }] },
       initialValue: 'orange',
       components: { input: ThemeInput },
+    }),
+    defineField({
+      name: 'customAccent',
+      title: 'Custom colour',
+      type: 'string',
+      group: 'look',
+      description: 'Hex code, e.g. #e4572e. Used when the accent colour is set to “Custom colour”.',
+      hidden: ({ document }) => document?.theme !== CUSTOM,
+      validation: (r) => r.regex(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i, { name: 'hex colour' }),
     }),
     defineField({ name: 'heroTitle', title: 'Headline', type: 'text', rows: 3, group: 'home', description: 'Each line break starts a new line. The “&” is shown in the accent colour.' }),
     defineField({ name: 'heroLead', title: 'Intro sentence', type: 'text', rows: 3, group: 'home' }),

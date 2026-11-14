@@ -1,13 +1,19 @@
 import { Box, Card, Flex, Grid, Stack, Text } from '@sanity/ui'
-import { set } from 'sanity'
-import { themes } from '../sanity/themes.js'
+import { set, useFormValue } from 'sanity'
+import { CUSTOM, resolveTheme, themes } from '../sanity/themes.js'
 
 /** Clickable colour swatches instead of a plain dropdown. */
 export default function ThemeInput({ value, onChange, readOnly }) {
   const current = value || 'orange'
+  const customAccent = useFormValue(['customAccent'])
+  const custom = resolveTheme(CUSTOM, customAccent || '#e4572e')
+  const options = [
+    ...Object.entries(themes).map(([key, t]) => [key, { ...t, ink: '#141414' }]),
+    [CUSTOM, { label: 'Custom colour', accent: custom.accent, ink: custom.ink }],
+  ]
   return (
     <Grid columns={[1, 3]} gap={3}>
-      {Object.entries(themes).map(([key, t]) => {
+      {options.map(([key, t]) => {
         const selected = key === current
         return (
           <Card
@@ -27,7 +33,7 @@ export default function ThemeInput({ value, onChange, readOnly }) {
                 <span style={{ fontFamily: 'Jost, Futura, sans-serif', fontWeight: 300, color: '#eee', fontSize: 15 }}>
                   <span style={{ color: t.accent }}>CS</span> DSGN
                 </span>
-                <span style={{ alignSelf: 'flex-start', background: t.accent, color: '#141414', fontSize: 11, padding: '3px 10px', borderRadius: 99 }}>
+                <span style={{ alignSelf: 'flex-start', background: t.accent, color: t.ink, fontSize: 11, padding: '3px 10px', borderRadius: 99 }}>
                   Let’s Collaborate
                 </span>
               </Box>
