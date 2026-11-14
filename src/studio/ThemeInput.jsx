@@ -2,7 +2,7 @@ import { Box, Card, Flex, Grid, Stack, Text } from '@sanity/ui'
 import { set } from 'sanity'
 import { themes } from '../sanity/themes.js'
 
-/** Three clickable colour swatches instead of a plain dropdown. */
+/** Clickable colour swatches instead of a plain dropdown. */
 export default function ThemeInput({ value, onChange, readOnly }) {
   const current = value || 'orange'
   return (
