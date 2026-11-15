@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { applyTheme } from '../sanity/themes.js'
 import { api } from './api.js'
 import CardEditor from './CardEditor.jsx'
@@ -192,6 +192,13 @@ function Shell({ onLogout }) {
 export default function AdminApp() {
   const [authed, setAuthed] = useState(null)
   const [welcome, setWelcome] = useState(false)
+  const navigate = useNavigate()
+  // Every login (and every new visit that plays the welcome) opens on Projects
+  const startFresh = useCallback(() => {
+    navigate('/admin', { replace: true })
+    window.scrollTo(0, 0)
+    setWelcome(true)
+  }, [navigate])
 
   useEffect(() => {
     document.title = 'Editor — CSDSGN'
@@ -201,7 +208,7 @@ export default function AdminApp() {
       .session()
       .then((s) => {
         setAuthed(!!s.authed)
-        if (s.authed && !welcomeSeen()) setWelcome(true)
+        if (s.authed && !welcomeSeen()) startFresh()
       })
       .catch(() => setAuthed(false))
     return () => document.body.classList.remove('is-admin')
@@ -228,7 +235,7 @@ export default function AdminApp() {
         <Login
           onDone={() => {
             setAuthed(true)
-            setWelcome(true)
+            startFresh()
           }}
         />
       )}
