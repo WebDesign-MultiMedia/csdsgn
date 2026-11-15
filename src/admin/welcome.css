@@ -1,0 +1,212 @@
+/* ==========================================================
+   Admin welcome intro: plays for ~3.5s right after logging in.
+   CSS 3D only (no libraries). The 3D wrappers avoid opacity,
+   filter and overflow so preserve-3d isn't flattened.
+   ========================================================== */
+
+body.is-welcome { overflow: hidden; }
+
+.wl {
+  --wl-ink: #0e0e0e;
+  --wl-cs-1: color-mix(in srgb, var(--accent) 78%, #000);
+  --wl-cs-2: color-mix(in srgb, var(--accent) 52%, #000);
+  --wl-cs-3: color-mix(in srgb, var(--accent) 30%, #000);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--wl-ink);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+  user-select: none;
+}
+/* solid from the first frame (so the editor never peeks through); only the contents fade in */
+.wl-stage,
+.wl-center { animation: wl-in 0.4s ease both; }
+.wl.is-leaving { animation: wl-out 0.55s cubic-bezier(0.7, 0, 0.84, 0) both; }
+
+/* ---------- blueprint floor ---------- */
+.wl-stage { position: absolute; inset: 0; perspective: 600px; perspective-origin: 50% 38%; pointer-events: none; }
+.wl-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 52%;
+  height: 120%;
+  transform-origin: 50% 0;
+  transform: rotateX(76deg);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 34%, transparent) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 16px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 0%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 50% 60% at 50% 0%, #000 20%, transparent 75%);
+  animation: wl-floor-in 1s var(--ease) both, wl-floor-move 3.5s linear both;
+}
+.wl-glow {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(900px, 140vw);
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%);
+  animation: wl-glow 3.5s ease both;
+}
+
+/* ---------- centre column ---------- */
+.wl-center { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; margin-top: -4vh; }
+
+/* 3D logo: the camera settles from an angle while letters flip up like set panels */
+.wl-scene { position: relative; perspective: 900px; margin-bottom: clamp(22px, 4vh, 40px); }
+.wl-logo {
+  display: flex;
+  gap: 0.02em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(56px, 15vw, 150px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  transform-style: preserve-3d;
+  animation: wl-camera 2.6s var(--ease) both;
+}
+.wl-l {
+  display: inline-block;
+  color: #cfcfcd;
+  transform-origin: 50% 100%;
+  text-shadow:
+    0 1px 0 #9a9a98,
+    0 2px 0 #858583,
+    0 3px 0 #70706e,
+    0 4px 0 #5e5e5c,
+    0 5px 0 #4c4c4a,
+    0 6px 0 #3c3c3a,
+    0 14px 18px rgba(0, 0, 0, 0.6);
+  animation: wl-panel 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation-delay: calc(200ms + var(--i) * 95ms);
+}
+.wl-l--cs {
+  color: var(--accent);
+  text-shadow:
+    0 1px 0 var(--wl-cs-1),
+    0 2px 0 var(--wl-cs-1),
+    0 3px 0 var(--wl-cs-2),
+    0 4px 0 var(--wl-cs-2),
+    0 5px 0 var(--wl-cs-3),
+    0 6px 0 var(--wl-cs-3),
+    0 14px 22px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* measuring ruler that draws under the logo */
+.wl-ruler {
+  position: relative;
+  height: 12px;
+  margin-top: 14px;
+  transform-origin: 0 50%;
+  background:
+    repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 10%) top left / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 1px, transparent 1px 2.5%) top left / 100% 55% no-repeat;
+  border-top: 1px solid var(--accent);
+  animation: wl-ruler 0.8s var(--ease) 1.05s both;
+}
+.wl-ruler__tick { position: absolute; top: -5px; width: 1px; height: 22px; background: var(--accent); }
+.wl-ruler__tick:first-child { left: 0; }
+.wl-ruler__tick:last-child { right: 0; }
+
+.wl-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -26px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75), transparent 70%);
+  animation: wl-fade 1s ease 0.6s both;
+}
+
+.wl-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(24px, 4.6vw, 40px);
+  line-height: 1.15;
+  margin: 0;
+  animation: wl-rise 0.7s var(--ease) 1.5s both;
+}
+.wl-title span { color: var(--accent); font-weight: 400; }
+.wl-sub {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  min-height: 1.5em;
+  animation: wl-rise 0.7s var(--ease) 1.7s both;
+}
+
+.wl-bar {
+  width: min(240px, 60vw);
+  height: 3px;
+  margin-top: 26px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  animation: wl-fade 0.5s ease 0.3s both;
+}
+.wl-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform-origin: 0 50%;
+  animation: wl-progress var(--wl-total) cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+.wl-skip {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  background: rgba(20, 20, 20, 0.6);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  animation: wl-fade 0.4s ease 0.8s both;
+}
+.wl-skip:hover { color: var(--text); border-color: #555; }
+.wl-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* exit: fly through the logo into the editor */
+.wl.is-leaving .wl-center { animation: wl-fly 0.55s cubic-bezier(0.7, 0, 0.84, 0) both; }
+
+/* ---------- keyframes ---------- */
+@keyframes wl-in { from { opacity: 0; } }
+@keyframes wl-out { to { opacity: 0; visibility: hidden; } }
+@keyframes wl-fade { from { opacity: 0; } }
+@keyframes wl-floor-in { from { transform: rotateX(76deg) translateY(30%); opacity: 0; } }
+@keyframes wl-floor-move { to { background-position: 0 128px, 0 128px, 0 128px, 0 128px; } }
+@keyframes wl-glow { from { opacity: 0; scale: 0.6; } 50% { opacity: 1; } to { opacity: 0.8; scale: 1; } }
+@keyframes wl-camera {
+  from { transform: rotateX(28deg) rotateY(-32deg) translateZ(-120px); }
+  to { transform: rotateX(8deg) rotateY(0deg) translateZ(0); }
+}
+@keyframes wl-panel {
+  from { transform: translateY(-0.4em) rotateX(-105deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes wl-ruler { from { transform: scaleX(0); } }
+@keyframes wl-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes wl-progress { from { transform: scaleX(0); } }
+@keyframes wl-fly { to { transform: scale(2.4); opacity: 0; } }
+
+/* ---------- reduced motion: a short, calm fade ---------- */
+.wl.is-reduced *,
+.wl.is-reduced *::before { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+.wl.is-reduced.is-leaving { animation: wl-out 0.25s ease both; }
+.wl.is-reduced .wl-logo { transform: none; }

@@ -6,6 +6,7 @@ import CardEditor from './CardEditor.jsx'
 import { AboutPage, ContactPage, Dashboard, HomePage, ProjectEditor, ThemePage } from './pages.jsx'
 import { StoreProvider, useStore } from './store.jsx'
 import { Icon, Toasts } from './ui.jsx'
+import Welcome, { welcomeSeen } from './Welcome.jsx'
 import './admin.css'
 
 const NAV = [
@@ -16,6 +17,25 @@ const NAV = [
   { to: '/admin/contact', label: 'Contact', icon: 'mail' },
   { to: '/admin/card', label: 'Card', icon: 'card' },
 ]
+
+// Last theme seen on this device, so the editor (and its welcome intro) opens
+// in the right colour before the settings have loaded.
+const THEME_KEY = 'cs_admin_theme'
+function rememberTheme(theme, customAccent) {
+  try {
+    localStorage.setItem(THEME_KEY, JSON.stringify({ theme, customAccent: customAccent || '' }))
+  } catch {
+    /* storage blocked: the default colour shows until settings load */
+  }
+}
+function applyRememberedTheme() {
+  try {
+    const t = JSON.parse(localStorage.getItem(THEME_KEY) || 'null')
+    if (t?.theme) applyTheme(t.theme, t.customAccent)
+  } catch {
+    /* ignore */
+  }
+}
 
 function Brand() {
   return (
@@ -106,7 +126,10 @@ function Shell({ onLogout }) {
   const settings = get('siteSettings')
   const theme = settings?.theme
   const customAccent = settings?.customAccent
-  useEffect(() => applyTheme(theme, customAccent), [theme, customAccent])
+  useEffect(() => {
+    applyTheme(theme, customAccent)
+    if (theme) rememberTheme(theme, customAccent)
+  }, [theme, customAccent])
 
   return (
     <div className="a-shell">
@@ -168,13 +191,18 @@ function Shell({ onLogout }) {
 
 export default function AdminApp() {
   const [authed, setAuthed] = useState(null)
+  const [welcome, setWelcome] = useState(false)
 
   useEffect(() => {
     document.title = 'Editor — CSDSGN'
     document.body.classList.add('is-admin')
+    applyRememberedTheme()
     api
       .session()
-      .then((s) => setAuthed(!!s.authed))
+      .then((s) => {
+        setAuthed(!!s.authed)
+        if (s.authed && !welcomeSeen()) setWelcome(true)
+      })
       .catch(() => setAuthed(false))
     return () => document.body.classList.remove('is-admin')
   }, [])
@@ -194,9 +222,15 @@ export default function AdminApp() {
       ) : authed ? (
         <StoreProvider onAuthLost={lost}>
           <Shell onLogout={logout} />
+          {welcome ? <Welcome onDone={() => setWelcome(false)} /> : null}
         </StoreProvider>
       ) : (
-        <Login onDone={() => setAuthed(true)} />
+        <Login
+          onDone={() => {
+            setAuthed(true)
+            setWelcome(true)
+          }}
+        />
       )}
     </div>
   )
