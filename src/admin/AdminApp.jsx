@@ -6,7 +6,7 @@ import CardEditor from './CardEditor.jsx'
 import { AboutPage, ContactPage, Dashboard, HomePage, ProjectEditor, ThemePage } from './pages.jsx'
 import { StoreProvider, useStore } from './store.jsx'
 import { Icon, Toasts } from './ui.jsx'
-import Welcome, { welcomeSeen } from './Welcome.jsx'
+import Welcome, { hasVisited, welcomeSeen } from './Welcome.jsx'
 import './admin.css'
 
 const NAV = [
@@ -65,7 +65,7 @@ function Login({ onDone }) {
     <div className="a-login">
       <form className="a-login__box" onSubmit={submit}>
         <Brand />
-        <h1>Welcome back</h1>
+        <h1>{hasVisited() ? 'Welcome back' : 'Welcome'}</h1>
         <p className="a-sub">Enter your password to edit your website.</p>
         <label className="a-field">
           <span className="a-field__top">

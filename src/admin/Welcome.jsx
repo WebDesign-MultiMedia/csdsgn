@@ -44,6 +44,26 @@ function markSeen() {
 }
 
 /**
+ * Has this device opened the editor before? The very first visit says
+ * "Welcome", every visit after that says "Welcome back".
+ */
+const VISITED_KEY = 'cs_admin_visited'
+export function hasVisited() {
+  try {
+    return localStorage.getItem(VISITED_KEY) === '1'
+  } catch {
+    return true // storage blocked: assume a returning visitor
+  }
+}
+function markVisited() {
+  try {
+    localStorage.setItem(VISITED_KEY, '1')
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
  * Full-screen 3D welcome shown right after logging in. It sits on top of the
  * editor, so projects load underneath while it plays.
  */
@@ -52,6 +72,7 @@ export default function Welcome({ onDone }) {
   const [leaving, setLeaving] = useState(false)
   const done = useRef(false)
   const reduced = useRef(reducedMotion()).current
+  const returning = useRef(hasVisited()).current
 
   const cardName = get('siteSettings')?.card?.name
   const first = String(cardName || site.name).trim().split(/\s+/)[0] || 'there'
@@ -66,6 +87,7 @@ export default function Welcome({ onDone }) {
 
   useEffect(() => {
     markSeen()
+    markVisited()
     const t = setTimeout(finish, (reduced ? REDUCED_TOTAL : TOTAL) - (reduced ? 250 : EXIT))
     const onKey = (e) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish()
@@ -109,7 +131,7 @@ export default function Welcome({ onDone }) {
         </div>
 
         <h1 className="wl-title">
-          Welcome back, <span>{first}</span>
+          {returning ? 'Welcome back' : 'Welcome'}, <span>{first}</span>
         </h1>
         <p className="wl-sub">
           {docs ? `Your workshop is ready${count ? ` · ${count} project${count === 1 ? '' : 's'}` : ''}` : 'Setting up your workshop…'}
