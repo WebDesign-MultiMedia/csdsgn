@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BusinessCard, { cardData } from '../components/BusinessCard.jsx'
 import { useContent } from '../data/content.jsx'
@@ -16,6 +16,45 @@ const Svg = ({ d, size = 20 }) => (
     <path d={d} />
   </svg>
 )
+
+const CARD_MAX = 560 // matches .bc max-width
+const CARD_MIN = 240 // never shrink the card below this; scroll instead
+const RATIO = 1.75 // card width / height
+
+/**
+ * When everything on the page can fit on one screen, shrink the card just
+ * enough that it does, so the page doesn't scroll. With the "Selected work"
+ * grid shown, the page is meant to scroll, so the card stays full size.
+ */
+function useFitToScreen(ref, enabled, deps) {
+  useLayoutEffect(() => {
+    const page = ref.current
+    if (!page) return
+    let frame
+    const fit = () => {
+      page.style.setProperty('--cp-card-w', `${CARD_MAX}px`)
+      if (!enabled) return
+      const card = page.querySelector('.bc')
+      const overflow = page.scrollHeight - window.innerHeight
+      if (!card || overflow <= 0) return
+      const width = card.getBoundingClientRect().width
+      const next = Math.max(CARD_MIN, Math.floor(width - overflow * RATIO))
+      page.style.setProperty('--cp-card-w', `${next}px`)
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(fit)
+    }
+    fit()
+    window.addEventListener('resize', schedule)
+    document.fonts?.ready.then(schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, ...deps])
+}
 
 export default function CardPage() {
   const { card, site, projects } = useContent()
@@ -45,9 +84,11 @@ export default function CardPage() {
   }
 
   const work = card.showWork ? projects.filter((p) => p.cover?.src).slice(0, 4) : []
+  const pageRef = useRef(null)
+  useFitToScreen(pageRef, !work.length, [card, site])
 
   return (
-    <div className="cardpage">
+    <div className="cardpage" ref={pageRef}>
       <div className="cp-bg" aria-hidden="true" />
 
       <header className="cp-top">
