@@ -25,7 +25,7 @@ export default function Work() {
 
         <div className="cards">
           {projects.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i} delay={(i % 2) * 100} />
+            <ProjectCard key={p.slug} project={p} index={i} delay={(i % 2) * 100} level={2} />
           ))}
         </div>
       </div>

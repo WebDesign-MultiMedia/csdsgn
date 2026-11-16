@@ -1,5 +1,18 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { QUERY_URL, SANITY_API } from './src/data/query.js'
+
+// Start downloading the site's content straight away, in parallel with the JavaScript
+function preloadContent() {
+  return {
+    name: 'preload-content',
+    transformIndexHtml: () => [
+      { tag: 'link', attrs: { rel: 'preconnect', href: SANITY_API, crossorigin: 'anonymous' }, injectTo: 'head-prepend' },
+      { tag: 'link', attrs: { rel: 'preconnect', href: 'https://cdn.sanity.io' }, injectTo: 'head-prepend' },
+      { tag: 'link', attrs: { rel: 'preload', as: 'fetch', href: QUERY_URL, crossorigin: 'anonymous' }, injectTo: 'head-prepend' },
+    ],
+  }
+}
 
 // In development, serve /api/<name> from api/<name>.js (on Vercel they run as serverless functions)
 function devApi() {
@@ -9,7 +22,7 @@ function devApi() {
       Object.assign(process.env, loadEnv('development', process.cwd(), ''))
       server.middlewares.use('/api', async (req, res, next) => {
         const name = (req.url || '').split(/[?/]/)[1]
-        if (!/^(admin|vcard)$/.test(name)) return next()
+        if (!/^(admin|vcard|sitemap)$/.test(name)) return next()
         try {
           const mod = await server.ssrLoadModule(`/api/${name}.js`)
           const chunks = []
@@ -32,5 +45,5 @@ function devApi() {
 }
 
 export default defineConfig({
-  plugins: [react(), devApi()],
+  plugins: [react(), devApi(), preloadContent()],
 })

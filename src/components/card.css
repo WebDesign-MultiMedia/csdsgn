@@ -5,6 +5,8 @@
    Never put opacity/filter/overflow on the 3D wrappers: they flatten the depth.
    ========================================================== */
 
+.bc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 .bc {
   --rx: 0;
   --ry: 0;

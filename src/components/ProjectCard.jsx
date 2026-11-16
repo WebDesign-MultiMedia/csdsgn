@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import Reveal from './Reveal.jsx'
 import Img from './Img.jsx'
 
-export default function ProjectCard({ project, index, delay = 0, size = '' }) {
+// `level`: heading level for the title, so the page outline doesn't skip levels
+export default function ProjectCard({ project, index, delay = 0, size = '', level = 3 }) {
+  const Title = `h${level}`
   const cover = project.cover || project.images[0]
   return (
     <Reveal className={`card ${size}`} delay={delay}>
@@ -20,7 +22,7 @@ export default function ProjectCard({ project, index, delay = 0, size = '' }) {
         <div className="card__meta">
           <span className="card__num">{String(index + 1).padStart(2, '0')}</span>
           <div>
-            <h3 className="card__title">{project.title}</h3>
+            <Title className="card__title">{project.title}</Title>
             <p className="card__cat">{project.category}</p>
           </div>
           <span className="card__arrow" aria-hidden="true">→</span>

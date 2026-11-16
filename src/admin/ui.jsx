@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { imageUrl } from '../sanity/client.js'
+import { imageUrl } from '../sanity/image.js'
 import { useStore } from './store.jsx'
 
 /* ---------- icons (inline, 24px grid, stroke) ---------- */

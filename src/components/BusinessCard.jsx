@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useQrSvg } from '../lib/qr.js'
-import { imageUrl } from '../sanity/client.js'
+import { imageUrl } from '../sanity/image.js'
 import './card.css'
 
 /** Card props from the site content (useContent): same card on /card and the Contact page. */
@@ -101,8 +101,8 @@ export default function BusinessCard({ data, qrUrl, flipped, onFlip, interactive
           className="bc-tilt"
           onClick={onFlip}
           aria-pressed={!!flipped}
-          aria-label={flipped ? 'Business card, back: QR code. Press to flip to the front.' : `Business card for ${name}, ${role}. Press to flip and see the QR code.`}
         >
+          {/* The button is named by the visible side's own text (screen readers skip the hidden side) */}
           <div className="bc-flip">
             {/* ---------- FRONT ---------- */}
             <div className="bc-face bc-front" aria-hidden={flipped}>
@@ -128,6 +128,7 @@ export default function BusinessCard({ data, qrUrl, flipped, onFlip, interactive
                 <span>{location}</span>
                 <span className="bc-flipcue">
                   Flip <span aria-hidden="true">↻</span>
+                  <span className="bc-sr"> to see the QR code</span>
                 </span>
               </div>
               <div className="bc-glare" />
@@ -143,6 +144,7 @@ export default function BusinessCard({ data, qrUrl, flipped, onFlip, interactive
               </div>
               <div className="bc-back__info bc-z1">
                 <span className="bc-back__label">Scan for my contact card</span>
+                <span className="bc-sr">Press to flip back to the front.</span>
                 {phone ? <span>{phone}</span> : null}
                 {email ? <span className="bc-back__email">{email}</span> : null}
                 {website ? <span className="bc-back__web">{host(website)}</span> : null}

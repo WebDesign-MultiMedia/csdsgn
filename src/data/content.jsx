@@ -1,18 +1,35 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { client, toImg } from '../sanity/client.js'
 import { applyTheme } from '../sanity/themes.js'
+import { toImg } from '../sanity/image.js'
 import { fallbackContent } from './fallback.js'
+import { QUERY_URL } from './query.js'
 
-const asset = `asset->{_id, url, metadata{dimensions, lqip}}`
-const QUERY = `{
-  "settings": *[_id == "siteSettings"][0]{..., heroImages[]{..., ${asset}}, card{..., photo{..., ${asset}}}},
-  "about": *[_id == "aboutPage"][0]{..., images[]{..., ${asset}}},
-  "projects": *[_type == "project" && hidden != true && defined(slug.current)] | order(order asc, title asc){
-    title, "slug": slug.current, category, blurb,
-    cover{..., ${asset}},
-    images[]{_key, title, caption, image{..., ${asset}}}
+// Content is fetched with a plain request to the same URL index.html preloads,
+// so the browser can reuse that response instead of starting from scratch.
+async function fetchContent() {
+  const res = await fetch(QUERY_URL)
+  if (!res.ok) throw new Error(`Sanity responded ${res.status}`)
+  return (await res.json()).result
+}
+
+// The last content this visitor saw, so a repeat visit shows instantly while
+// fresh content loads in the background.
+const CACHE_KEY = 'cs_content_v1'
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    return raw ? normalize(JSON.parse(raw)) : null
+  } catch {
+    return null
   }
-}`
+}
+function writeCache(data) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data))
+  } catch {
+    /* storage full or blocked: fine, it's only a speed-up */
+  }
+}
 
 const or = (v, fb) => (v === undefined || v === null || (Array.isArray(v) && v.length === 0) || v === '' ? fb : v)
 
@@ -68,14 +85,20 @@ function normalize(data) {
 const ContentContext = createContext({ content: fallbackContent, status: 'fallback' })
 
 export function ContentProvider({ children }) {
-  const [state, setState] = useState({ content: null, status: 'loading' })
+  const [state, setState] = useState(() => {
+    const cached = readCache()
+    return cached ? { content: cached, status: 'cached' } : { content: null, status: 'loading' }
+  })
 
   useEffect(() => {
     let alive = true
     const load = () =>
-      client
-        .fetch(QUERY)
-        .then((data) => alive && setState({ content: normalize(data), status: 'live' }))
+      fetchContent()
+        .then((data) => {
+          if (!alive) return
+          writeCache(data)
+          setState({ content: normalize(data), status: 'live' })
+        })
         .catch((err) => {
           console.warn('[content] Sanity unavailable, using built-in content', err)
           if (alive) setState((s) => (s.content ? s : { content: fallbackContent, status: 'fallback' }))
@@ -85,23 +108,32 @@ export function ContentProvider({ children }) {
     // Never leave visitors on a blank screen if the network is slow
     const timeout = setTimeout(() => alive && setState((s) => (s.content ? s : { content: fallbackContent, status: 'fallback' })), 5000)
 
-    // Live updates: when something is published in the admin, refresh.
+    // Live updates: when something is published in the admin, refresh. The
+    // Sanity client is only needed for this, so it loads after the page is up.
     let timer
-    const sub = client
-      .listen('*[_type in ["project", "siteSettings", "aboutPage"]]', {}, { visibility: 'query', includeResult: false })
-      .subscribe({
-        next: () => {
-          clearTimeout(timer)
-          timer = setTimeout(load, 600)
-        },
-        error: () => {},
+    let sub
+    const startListening = () =>
+      import('../sanity/client.js').then(({ client }) => {
+        if (!alive) return
+        sub = client
+          .listen('*[_type in ["project", "siteSettings", "aboutPage"]]', {}, { visibility: 'query', includeResult: false })
+          .subscribe({
+            next: () => {
+              clearTimeout(timer)
+              timer = setTimeout(load, 600)
+            },
+            error: () => {},
+          })
       })
+    const idle = window.requestIdleCallback ? requestIdleCallback(startListening, { timeout: 4000 }) : setTimeout(startListening, 2500)
 
     return () => {
       alive = false
       clearTimeout(timeout)
       clearTimeout(timer)
-      sub.unsubscribe()
+      if (window.cancelIdleCallback) cancelIdleCallback(idle)
+      else clearTimeout(idle)
+      sub?.unsubscribe()
     }
   }, [])
 
