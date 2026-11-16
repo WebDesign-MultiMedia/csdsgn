@@ -60,7 +60,7 @@ export default function Project() {
               <span className="next__title">{next.title} <span className="accent">→</span></span>
             </div>
             <div className="next__media">
-              <Img img={next.cover || next.images[0]} cover loading="lazy" sizes="(max-width: 680px) 100vw, 600px" />
+              <Img img={next.cover || next.images[0]} cover loading="lazy" aspect={16 / 10} sizes="(max-width: 680px) 100vw, 600px" />
             </div>
           </Link>
         )}

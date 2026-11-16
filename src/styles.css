@@ -57,6 +57,7 @@ body {
 
 /* Loading states */
 .boot { min-height: 100vh; background: var(--bg); }
+.page-loading { min-height: 100vh; }
 .boot--admin { display: grid; place-items: center; color: var(--muted); font-family: var(--font-display); letter-spacing: 0.1em; }
 
 /* Embedded Sanity admin */

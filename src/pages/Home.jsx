@@ -47,7 +47,7 @@ export default function Home() {
           <div className="hero__stack" aria-hidden="true">
             {hero.images.slice(0, 3).map((img, i) => (
               <figure key={img.src} className={`hero__img hero__img--${i + 1}`}>
-                <Img img={img} cover loading="eager" sizes={i === 0 ? '(max-width: 960px) 80vw, 560px' : '(max-width: 960px) 50vw, 320px'} />
+                <Img img={img} cover loading="eager" aspect={[1, 4 / 3, 1][i]} sizes={i === 0 ? '(max-width: 960px) 80vw, 560px' : '(max-width: 960px) 50vw, 320px'} />
               </figure>
             ))}
             {hero.years && (
@@ -102,7 +102,7 @@ export default function Home() {
         <section className="strip" aria-label="Display highlights">
           <div className="strip__track">
             {[...stripImgs, ...stripImgs].map((img, i) => (
-              <Img key={i} img={img} loading="lazy" aria-hidden="true" sizes="300px" />
+              <Img key={i} img={img} loading="lazy" aria-hidden="true" aspect={1} sizes="(max-width: 818px) 180px, 300px" />
             ))}
           </div>
         </section>

@@ -15,6 +15,7 @@ export default function ProjectCard({ project, index, delay = 0, size = '', leve
             cover
             alt={`${project.title} cover`}
             loading="lazy"
+            aspect={size ? undefined : 4 / 3}
             sizes={size ? '(max-width: 680px) 100vw, 1200px' : '(max-width: 680px) 100vw, 600px'}
           />
           <span className="card__count">{project.images.length} images</span>
